@@ -113,13 +113,20 @@ jobs:
   - name: qpe-backfill
     on_calendar: "03:40"
     managed: false
-    description: daily 96-stamp QPE backfill, archive only — runs BEFORE qpe-prune so a
-      slow catch-up can never starve the pruner (they shared one timeout until 2026-09-07)
+    description: daily 96-stamp QPE backfill, then --finalize (retry the last two days'
+      incomplete slots while their inputs are local) — runs BEFORE qpe-prune so a slow
+      catch-up can never starve the pruner (they shared one timeout until 2026-09-07)
   - name: qpe-prune
     on_calendar: "04:30"
     managed: false
-    description: prune-only pass — raw volumes (coverage-gated) + KNMI cache (age-based,
-      held back to PLUVIO_QPE_CACHE_KEEP_SINCE) + OPERA (7 d)
+    description: prune-only pass — raw volumes (gated on final slots and on no radar
+      with raw on disk missing from the composite) + KNMI cache (age-based, held back to
+      PLUVIO_QPE_CACHE_KEEP_SINCE) + OPERA (7 d)
+  - name: qpe-health
+    on_calendar: "05:15"
+    managed: false
+    description: QPE archive read-back, radar-coverage alarm and local mirror
+      (/opt/pluvio/qpe-mirror)
   - name: wide-archive
     on_calendar: "*:37"
     managed: false
