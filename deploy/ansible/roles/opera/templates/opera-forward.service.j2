@@ -7,6 +7,10 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/docker run --rm -v {{ opera_data_dir }}:/data opera-collector:latest \
+ExecStart=/usr/bin/docker run --rm -v {{ opera_data_dir }}:/data \
+{% if opera_bucket_24h %}
+  -e OPERA_BUCKET_24H={{ opera_bucket_24h }} \
+{% endif %}
+  opera-collector:latest \
   --mode forward --bucket 24h --products {{ opera_products }} \
   --out /data --min-free-gb {{ opera_min_free_gb }} --forward-days 1

@@ -38,7 +38,9 @@ import httpx
 LOG = logging.getLogger("pluvio.fetch_opera")
 
 BUCKETS = {
-    "24h": "https://s3.waw3-1.cloudferro.com/openradar-24h",
+    # OPERA_BUCKET_24H overrides the rolling cache, e.g. EUMETNET's backup bucket
+    # during the 2026-11 MeteoGate/CloudFerro outage (set via the opera role).
+    "24h": os.environ.get("OPERA_BUCKET_24H") or "https://s3.waw3-1.cloudferro.com/openradar-24h",
     "archive": "https://s3.waw3-1.cloudferro.com/openradar-archive",
 }
 # BeNeLux + upstream context (North Sea / France / Germany / UK edge). Wider

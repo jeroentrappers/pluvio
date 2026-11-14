@@ -32,6 +32,13 @@ opera_app_dir: /opt/opera
 opera_data_dir: /mnt/storagebox/opera
 opera_products: "RATE,ACRR"
 opera_min_free_gb: 50          # stop collecting if the Storage Box drops below this
+# 24-h rolling-cache bucket override ("" = the code default, CloudFerro openradar-24h).
+# TEMPORARY (2026-11-14): MeteoGate's cloud provider (CloudFerro) has been down
+# since ~2026-11-10 and EUMETNET moved ORD to radar-backup.meteogate.eu; the
+# CloudFerro bucket is empty. Set back to "" once eumetnet.eu/news says it's fixed.
+# Hand-installed units (radar-volumes, pluvio-observed) carry the same URL in a
+# drop-in: /etc/systemd/system/{radar-volumes,pluvio-observed}.service.d/opera-backup.conf
+opera_bucket_24h: "https://object-store.os-api.cci1.ecmwf.int/openradar-24h-backup"
 # Matches the trainable window: KNMI radar history + operational nowcast + rtcor
 # truth (the channels the current correction model is paired to) only go back to
 # 2024-08-14. Earlier OPERA has no matching inputs, so collecting it is wasted.

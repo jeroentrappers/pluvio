@@ -12,6 +12,9 @@ Type=simple
 ExecStart={{ opera_app_dir }}/opera_adaptive_poll.sh
 Environment=OPERA_LAG_FILE=/var/lib/pluvio/opera_lag_s
 Environment=OPERA_SERVICE=opera-forward.service
+{% if opera_bucket_24h %}
+Environment=OPERA_BUCKET={{ opera_bucket_24h }}
+{% endif %}
 Restart=always
 RestartSec=30
 # It only probes S3 and calls systemctl; no need for the storagebox itself.

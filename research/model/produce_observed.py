@@ -112,7 +112,10 @@ def _warp_cached(tag, src_name, compute):
 FILL_MODE = os.environ.get("PLUVIO_OBS_FILL", "comp")
 FILL_CACHE = pathlib.Path(os.environ.get("PLUVIO_OBS_FILL_CACHE",
                                          "/opt/pluvio/cache/opera_comp"))
-FILL_BUCKET = "https://s3.waw3-1.cloudferro.com/openradar-24h"
+# PLUVIO_OBS_FILL_BUCKET overrides the 24-h cache (e.g. EUMETNET's backup bucket
+# during the 2026-11 MeteoGate/CloudFerro outage).
+FILL_BUCKET = (os.environ.get("PLUVIO_OBS_FILL_BUCKET")
+               or "https://s3.waw3-1.cloudferro.com/openradar-24h")
 FILL_LOOKBACK_SLOTS = 3          # <=15 min behind; measured publish latency ~4 min
 
 
