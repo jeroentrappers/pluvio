@@ -1,12 +1,8 @@
-# Managed by Ansible. Run the forecast producer the moment new truth lands, rather
-# than waiting for its own {{ producer_interval_min }}-min timer.
+# Managed by Ansible. Data-driven forecast chain:
+#   opera-forward -> pluvio-live-zarr -> pluvio-producer-model  (c17-C hybrid)
+# with OnFailure at each stage falling back to pluvio-producer (classical).
 #
-# Collection is already synced to OPERA's ~10.3-min publication lag by
-# pluvio-opera-adaptive; chaining here removes the last phase error. Measured
-# 2026-08-26: served issue age fell from 26-28 min to 13 min, which is the floor
-# (10.3 min publication + ~2.5 min collect-and-forecast).
-#
-# The producer's own timer stays as a fallback — it is idempotent, so whichever
-# fires first simply wins.
+# Collection is already synced to OPERA's ~10.3 min publication lag by
+# pluvio-opera-adaptive, so the whole chain inherits that freshness.
 [Unit]
-OnSuccess=pluvio-producer.service
+OnSuccess=pluvio-live-zarr.service

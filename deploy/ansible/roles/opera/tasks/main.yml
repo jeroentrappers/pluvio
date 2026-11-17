@@ -3,14 +3,18 @@
 # Data lands on the Storage Box (/mnt/storagebox). Runs as root (become) — the
 # CIFS mount is root-owned and the container writes as root.
 ---
-- name: Ensure app + data dirs
+- name: Ensure app dir
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: "{{ opera_app_dir }}"
     state: directory
     mode: "0755"
-  loop:
-    - "{{ opera_app_dir }}"
-    - "{{ opera_data_dir }}"
+
+# No mode: the data dir is on the CIFS Storage Box, mounted with a forced
+# dir_mode=0777, so a chmod never sticks and the task reported "changed" forever.
+- name: Ensure data dir
+  ansible.builtin.file:
+    path: "{{ opera_data_dir }}"
+    state: directory
 
 - name: Copy collector script
   ansible.builtin.copy:
