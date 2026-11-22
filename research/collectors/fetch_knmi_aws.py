@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import pathlib
 import sys
 from datetime import datetime, timedelta, timezone
@@ -151,7 +152,12 @@ def main(argv: list[str] | None = None) -> int:
         prev["timestamp"] = pd.to_datetime(prev["timestamp"])
         new = pd.concat([prev, new], ignore_index=True)
     new = new.drop_duplicates(subset=["timestamp", "station_id"], keep="last")
-    new.to_parquet(out, index=False)
+    # Write to a sibling temp file and rename over the target so a run that dies
+    # mid-write (or overlaps the next timer tick) can never leave a truncated
+    # parquet behind — that is how the store went unreadable on 2026-09-25.
+    tmp = out.with_name(out.name + ".tmp")
+    new.to_parquet(tmp, index=False)
+    os.replace(tmp, out)
     LOG.info("Wrote %d rows (%d files ok, %d failed) → %s", len(new), done, failed, out)
     return 0
 

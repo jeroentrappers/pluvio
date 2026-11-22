@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import pathlib
 import sys
 import time
@@ -217,7 +218,11 @@ def main(argv: list[str] | None = None) -> int:
         prev = pd.read_parquet(out)
         df = pd.concat([prev, df], ignore_index=True)
         df = df.drop_duplicates(subset=["timestamp", "station_id"], keep="last")
-    df.to_parquet(out, index=False)
+    # Write to a sibling temp file and rename over the target: a run that dies
+    # mid-write or overlaps the next tick must never leave a truncated parquet.
+    tmp = out.with_name(out.name + ".tmp")
+    df.to_parquet(tmp, index=False)
+    os.replace(tmp, out)
     LOG.info("Wrote %d rows (%d this poll @ %s) → %s",
              len(df), len(by_station), stamp.isoformat(), out)
     return 0

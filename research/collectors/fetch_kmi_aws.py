@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import pathlib
 import sys
 import time
@@ -170,7 +171,11 @@ def main(argv: list[str] | None = None) -> int:
             .reset_index(drop=True)
         )
 
-    df.to_parquet(out_path, compression="zstd", index=False)
+    # Write to a sibling temp file and rename over the target: a run that dies
+    # mid-write or overlaps the next tick must never leave a truncated parquet.
+    tmp = out_path.with_name(out_path.name + ".tmp")
+    df.to_parquet(tmp, compression="zstd", index=False)
+    os.replace(tmp, out_path)
     LOG.info("Wrote %d rows (%d stations × %d timesteps) → %s",
              len(df), df["code"].nunique(), df["timestamp"].nunique(), out_path)
     return 0
