@@ -31,7 +31,11 @@ pluvio_web_tiles_url: https://tiles.appmire.be
 opera_app_dir: /opt/opera
 opera_data_dir: /mnt/storagebox/opera
 opera_products: "RATE,ACRR"
-opera_min_free_gb: 50          # stop collecting if the Storage Box drops below this
+# Stop collecting if /mnt/storagebox (hetz1's local hot store since the Storage Box was
+# retired on 2026-11-19) drops below this. 20 (the collector default), not
+# 50: OPERA crops are ~MB/slot, and without them no forecast producer can run, so this
+# feed must outlast the bulk collectors' 50-80 GB guards (2026-11-18, box at 41 GB free).
+opera_min_free_gb: 20
 # 24-h rolling-cache bucket override ("" = the code default, CloudFerro openradar-24h).
 # TEMPORARY (2026-11-14): MeteoGate's cloud provider (CloudFerro) has been down
 # since ~2026-11-10 and EUMETNET moved ORD to radar-backup.meteogate.eu; the

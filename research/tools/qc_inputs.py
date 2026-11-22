@@ -186,13 +186,9 @@ def main(argv=None) -> int:
     stale_min = stale.value
     if stale.status == "warn":
         warn.append(f"STALE {stale.detail}")
-    # Storage-box health, as recorded by tools.storagebox_watchdog: the
-    # 2026-09-06 outage was invisible for ~40 min because nothing watched the
-    # mount, so its verdict belongs in the QC report the timers surface.
-    sb = checks.storagebox_state()
-    all_checks.append(sb)
-    if sb.status == "warn":
-        warn.append(f"STORAGEBOX {sb.detail}")
+    # The storage-box watchdog's verdict used to be folded in here. The Storage Box
+    # was retired on 2026-11-19: /mnt/storagebox is now a bind mount of local disk
+    # (appmire-infra hot-store), so there is no network mount left to watch.
 
     order = checks.issue_time_order(t)
     all_checks.append(order)
@@ -204,7 +200,6 @@ def main(argv=None) -> int:
         "generated": generated,
         "newest_issue_age_min": stale_min,
         "issue_time_order": order.value,
-        "storagebox": sb.value,
         "registration": registration_check(src, t, thresholds, warn, all_checks),
         "aux_alignment": aux_alignment_check(src, t, thresholds, warn, all_checks),
         "channels": channel_health_check(src, t, thresholds, warn, all_checks),
